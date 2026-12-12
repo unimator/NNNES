@@ -89,6 +89,10 @@ export default function registerSessionHandlers() {
         return session;
     });
 
+    ipcMain.handle('emulator:unload-session', async (event) => {
+        event.sender.send('session:changed', null);
+    });
+
     ipcMain.handle('emulator:create-session', async (event, options: CreateSessionOptions) => {
         const { name, destinationPath, romBytes } = options;
         if (!name.trim() || !destinationPath || !(romBytes instanceof Uint8Array) || romBytes.byteLength === 0) {

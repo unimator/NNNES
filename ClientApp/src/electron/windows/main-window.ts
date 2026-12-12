@@ -16,6 +16,16 @@ const createMainWindow = () => {
     },
   })
 
+  win.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: {
+        ...(details.responseHeaders ?? {}),
+        'Cross-Origin-Opener-Policy': ['same-origin'],
+        'Cross-Origin-Embedder-Policy': ['require-corp'],
+      },
+    })
+  })
+
   win.removeMenu()
 
   win.webContents.openDevTools({ mode: 'detach' })

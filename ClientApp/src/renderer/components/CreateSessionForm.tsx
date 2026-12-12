@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import type { Session } from '../../electron/emulator/session'
 
 interface CreateSessionFormProps {
     onCancel: () => void
-    onCreated: (sessionName: string) => void
+    onCreated: (session: Session) => void
 }
 
 export const CreateSessionForm = ({ onCancel, onCreated }: CreateSessionFormProps) => {
@@ -22,8 +23,7 @@ export const CreateSessionForm = ({ onCancel, onCreated }: CreateSessionFormProp
         try {
             const romBytes = new Uint8Array(await romFile.arrayBuffer())
             const session = await window.emulator.createSession({ name: name.trim(), destinationPath: destination, romBytes })
-            console.log('Session file created:', session.id)
-            onCreated(session.name)
+            onCreated(session)
         } catch (error) {
             console.error('Could not create session file:', error)
         }

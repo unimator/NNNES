@@ -5,6 +5,7 @@ type EmulatorApi = {
   DestroyInstance(nes: bigint): void
   ResetState(nes: bigint): void
   SetCartridge(nes: bigint, cartridge: bigint): void
+  SetFrameBuffer(nes: bigint, buffer: bigint): void
   Clock(nes: bigint): void
   GetFrameHandle(nes: bigint): bigint
   IsFrameReady(nes: bigint): boolean
@@ -16,6 +17,7 @@ const emulatorApi = {
     DestroyInstance: nativeLibrary.func('void DestroyInstance(uintptr_t nes)') as (nes: bigint) => void,
     ResetState: nativeLibrary.func('void ResetState(uintptr_t nes)') as (nes: bigint) => void,
     SetCartridge: nativeLibrary.func('void SetCartridge(uintptr_t nes, uintptr_t cartridge)') as (nes: bigint, cartridge: bigint) => void,
+    SetFrameBuffer: nativeLibrary.func('void SetFrameBuffer(uintptr_t nes, uint32_t *buffer)') as (nes: bigint, buffer: bigint) => void,
     Clock: nativeLibrary.func('void Clock(uintptr_t nes)') as (nes: bigint) => void,
     GetFrameHandle: nativeLibrary.func('uintptr_t GetFrameHandle(uintptr_t nes) ') as (nes: bigint) => bigint,
     IsFrameReady: nativeLibrary.func('bool IsFrameReady(uintptr_t nes) ') as (nes: bigint) => boolean,

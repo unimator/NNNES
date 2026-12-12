@@ -49,6 +49,7 @@ public:
 	void Reset();
 
 	void SetControllerState(uint8_t controller_index, uint8_t state);
+	void SetFrameBuffer(uint32_t* buffer) { frame_.SetPixels(buffer); }
 
 public:
 	std::vector<InstructionInfo> Disassemble(const uint16_t start_address, const uint16_t end_address);

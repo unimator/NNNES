@@ -20,11 +20,6 @@ extern "C" {
 	{
 		nes->Reset();
 	}
-		
-	//const uint8_t* GetRam(const NesHandle nes)
-	//{
-	//	return nes->GetRam();
-	//}
 
 	NNNES_CORE_EXPORT void SetCpuRegisters(const NesHandle nes, const CpuRegisters& registers)
 	{
@@ -39,6 +34,11 @@ extern "C" {
 	NNNES_CORE_EXPORT void SetCartridge(NesHandle nes, const INesHandle iNes)
 	{
 		nes->SetINesHandle(iNes);
+	}
+
+	NNNES_CORE_EXPORT void SetFrameBuffer(NesHandle nes, uint32_t* buffer)
+	{
+		nes->SetFrameBuffer(buffer);
 	}
 
 	NNNES_CORE_EXPORT void Clock(const NesHandle nes)

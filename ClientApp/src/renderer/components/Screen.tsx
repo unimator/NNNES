@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 
-const Screen = () => {
+interface ScreenProps {
+    onClose: () => void
+}
+
+const Screen = ({ onClose }: ScreenProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [warning, setWarning] = useState<string | null>(null);
 
@@ -63,10 +67,20 @@ const Screen = () => {
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
         const bgra = gl.getExtension('EXT_texture_format_BGRA8888')
         const textureFormat = bgra?.BGRA_EXT ?? gl.RGBA
+        const pixelsAreBgra = bgra !== null
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 240, 0, textureFormat, gl.UNSIGNED_BYTE, null)
 
         const unsubscribe = window.emulator.onFrame((frame) => {
+            const pixels = new Uint8Array(frame)
+            if (!pixelsAreBgra) {
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const red = pixels[i]
+                    pixels[i] = pixels[i + 2]
+                    pixels[i + 2] = red
+                }
+            }
             gl.bindTexture(gl.TEXTURE_2D, texture)
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 240, 0, textureFormat, gl.UNSIGNED_BYTE, new Uint8Array(frame))
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 240, textureFormat, gl.UNSIGNED_BYTE, pixels)
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.clear(gl.COLOR_BUFFER_BIT)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -82,7 +96,8 @@ const Screen = () => {
     }, []);
 
     return (
-        <div>
+        <div className="relative flex h-full w-full items-center justify-center bg-black">
+            <button type="button" onClick={onClose} className="absolute right-4 top-4 z-10 rounded bg-[#1b1b22] px-3 py-2 text-white hover:bg-[#30303a]">Close</button>
             <canvas
                 className="h-auto max-h-full w-[min(100%,calc((100vh-130px)*1.0666667))] aspect-[256/240] bg-black [image-rendering:pixelated]"
                 ref={canvasRef}
