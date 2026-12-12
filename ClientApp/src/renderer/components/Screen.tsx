@@ -10,6 +10,46 @@ const Screen = ({ onClose }: ScreenProps) => {
     const [warning, setWarning] = useState<string | null>(null);
 
     useEffect(() => {
+        const buttons = new Map<string, number>([
+            ['x', 0x01], ['z', 0x02], ['s', 0x04], ['a', 0x08],
+            ['arrowup', 0x10], ['arrowdown', 0x20], ['arrowleft', 0x40], ['arrowright', 0x80],
+        ])
+        const pressed = new Set<string>()
+        const updateState = () => {
+            let state = 0
+            for (const key of pressed) state |= buttons.get(key) ?? 0
+            window.emulator.setControllerState(state)
+        }
+        const onKeyDown = (event: KeyboardEvent) => {
+            const key = event.key.toLowerCase()
+            if (!buttons.has(key)) return
+            event.preventDefault()
+            pressed.add(key)
+            updateState()
+        }
+        const onKeyUp = (event: KeyboardEvent) => {
+            const key = event.key.toLowerCase()
+            if (!buttons.has(key)) return
+            event.preventDefault()
+            pressed.delete(key)
+            updateState()
+        }
+        const onBlur = () => {
+            pressed.clear()
+            updateState()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        window.addEventListener('keyup', onKeyUp)
+        window.addEventListener('blur', onBlur)
+        return () => {
+            window.removeEventListener('keydown', onKeyDown)
+            window.removeEventListener('keyup', onKeyUp)
+            window.removeEventListener('blur', onBlur)
+            window.emulator.setControllerState(0)
+        }
+    }, [])
+
+    useEffect(() => {
         const canvas = canvasRef.current
         const gl = canvas?.getContext('webgl2', { alpha: false, antialias: false })
         if (!canvas || !gl) {

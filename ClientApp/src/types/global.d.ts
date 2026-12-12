@@ -11,6 +11,7 @@ declare global {
             createSession(options: CreateSessionOptions): Promise<Session>
             onSessionChanged(callback: (session: Session | null) => void): () => void
             stop(): Promise<void>
+            setControllerState(state: number): void
             onFrame(callback: (frame: ArrayBuffer) => void): () => void
         }
     }

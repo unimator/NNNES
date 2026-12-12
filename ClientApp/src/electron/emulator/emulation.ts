@@ -64,4 +64,9 @@ export default function registerEmulationHandlers() {
     startEmulator(session, data.subarray(romStart, romStart + romLength), event.sender)
   })
   ipcMain.handle('emulator:stop', () => stopEmulator())
+  ipcMain.on('emulator:controller-state', (event, state: number) => {
+    if (emulation && event.sender === emulation.sender) {
+      emulatorApi.SetControllerState(emulation.nesInstance!, 0, state & 0xff)
+    }
+  })
 }

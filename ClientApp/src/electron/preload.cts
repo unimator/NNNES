@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('emulator', {
   unloadSession: () => ipcRenderer.invoke('emulator:unload-session') as Promise<void>,
   playSession: (session: Session) => ipcRenderer.invoke('emulator:play-session', session) as Promise<void>,
   stop: () => ipcRenderer.invoke('emulator:stop') as Promise<void>,
+  setControllerState: (state: number) => ipcRenderer.send('emulator:controller-state', state),
   createSession: (options: CreateSessionOptions) => ipcRenderer.invoke('emulator:create-session', options) as Promise<Session>,
   onSessionChanged: (callback: (session: Session | null) => void) => {
     const listener = (_event: unknown, session: Session | null) => callback(session)
