@@ -8,6 +8,10 @@ Ppu::Ppu(Frame* frame_) : AddressableDevice(0x2000, 0x2000), frame_(frame_)
 {
 }
 
+Ppu::Ppu(Frame& frame, CompactFrame& compact_frame) : AddressableDevice(0x2000, 0x2000), frame_(&frame), compact_frame_(&compact_frame)
+{
+}
+
 Ppu::~Ppu()
 {
 }
@@ -248,6 +252,7 @@ void Ppu::Clock()
 						}
 
 						std::memcpy(&sprite_scanline_[sprite_count_], &oam_[nOAMentry], sizeof(ObjectAttribute));
+						sprite_oam_index_[sprite_count_] = nOAMentry;
 						sprite_count_++;
 					}
 				}
@@ -377,6 +382,7 @@ void Ppu::Clock()
 	uint8_t fg_pixel = 0x00;
 	uint8_t fg_palette = 0x00;
 	uint8_t fg_priority = 0x00;
+	uint16_t visible_object = 0;
 
 	if (mask_.showSprites)
 	{
@@ -395,6 +401,7 @@ void Ppu::Clock()
 				
 				if (fg_pixel != 0)
 				{
+					visible_object = 0x100 | sprite_oam_index_[i];
 					if (i == 0)
 					{
 						sprite_zero_being_rendered_ = true;
@@ -467,9 +474,15 @@ void Ppu::Clock()
 		)
 	{
 		frame_->pixels[scanline_count_ * FRAME_WIDTH + cycle_count_] = screen_palette[color];
+
+		if ((scanline_count_ & 7) == 0 && ((cycle_count_ + 1) & 7) == 0)
+		{
+			// Store tile IDs as 0x000-0x0FF and sprites as 0x100-0x13F.
+			const uint16_t cell = visible_object ? visible_object : bg_next_tile_;
+			frame_->pixels[(scanline_count_ / 8) * COMPACT_FRAME_WIDTH + (cycle_count_ + 1) / 8 - 1] = cell;
+		}
 	}
-	
-	
+
 	cycle_count_++;
 	frame_->frame_ready = false;
 

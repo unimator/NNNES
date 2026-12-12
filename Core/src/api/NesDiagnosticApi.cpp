@@ -1,11 +1,17 @@
 #include "NNNES.Core_export.h"
 #include "Nes.h"
+#include <cstddef>
 #include <cstring>
 
 extern "C" {
 	NNNES_CORE_EXPORT const uint32_t* GetFrameHandle(const NesHandle nes)
 	{
 		return nes->Frame()->pixels;
+	}	
+
+	NNNES_CORE_EXPORT const uint32_t* GetCompactFrameHandle(const NesHandle nes)
+	{
+		return nes->CompactFrame()->pixels;
 	}
 
 	NNNES_CORE_EXPORT bool IsFrameReady(const NesHandle nes)

@@ -1,5 +1,6 @@
 #pragma once
 #include "AddressableDevice.h"
+#include <cstddef>
 
 class Ram : public AddressableDevice
 {

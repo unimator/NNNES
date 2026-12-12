@@ -1,5 +1,7 @@
 #include "NNNES.Core_export.h"
 #include "ScreenPalette.h"
+#include <cstddef>
+#include <cstdint>
 
 extern "C" {
 	NNNES_CORE_EXPORT void GetScreenPalette(uint32_t** screen_colors, size_t* size)

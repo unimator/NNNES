@@ -8,7 +8,7 @@
   "main": "dist-electron/main.js",
   "scripts": {
     "dev:vite": "vite",
-    "dev:electron": "npm run build:main && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "dev:electron": "npm run build:main && concurrently -k \"npm:dev:vite\" \"wait-on http://localhost:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
     "build": "vite build",
     "build:main": "tsc -p tsconfig.electron.json",
     "dist": "npm run build && npm run build:main && electron-builder",
@@ -26,8 +26,8 @@
     ],
     "extraResources": [
       {
-        "from": "native/NNNES.Emulator.Core.dll",
-        "to": "native/NNNES.Emulator.Core.dll"
+        "from": "native",
+        "to": "native"
       }
     ],
     "directories": {

@@ -3,6 +3,8 @@
 #include "Device.h"
 #include "InstructionInfo.h"
 #include "Frame.h"
+#include "CompactFrame.h"
+#include <cstddef>
 #include <vector>
 
 class Cpu;
@@ -30,6 +32,7 @@ private:
 	uint64_t counter_ = 0x0;
 
 	Frame frame_;
+	CompactFrame compact_frame_;
 		
 	uint8_t dma_data_ = 0x00;
 
@@ -57,6 +60,7 @@ public:
 
 public:
 	auto Frame() const -> const Frame* { return &frame_; }
+	auto CompactFrame() const -> const ::CompactFrame* { return &compact_frame_; }
 
 	auto ChrRom() const -> const uint8_t* { return i_nes_->ChrRom(); }
 	auto ChrRomSize() const -> const uint32_t { return i_nes_->ChrRomSize(); }

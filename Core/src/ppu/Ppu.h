@@ -1,6 +1,7 @@
 #pragma once
 #include "Nes.h"
 #include "Frame.h"
+#include "CompactFrame.h"
 
 class INes;
 
@@ -76,6 +77,7 @@ private:
 	int32_t scanline_count_ = 0;
 
 	Frame* frame_;
+	CompactFrame* compact_frame_;
 
 	uint8_t address_latch_;
 
@@ -101,6 +103,7 @@ private:
 	uint8_t oam_address_ = 0x00;
 
 	ObjectAttribute sprite_scanline_[8];
+	uint8_t sprite_oam_index_[8]{};
 	uint8_t sprite_count_;
 	uint8_t sprite_shifter_pattern_lo_[8], sprite_shifter_pattern_hi_[8];
 
@@ -109,6 +112,7 @@ private:
 
 public:
 	Ppu(Frame* frame_);
+	Ppu(Frame& frame, CompactFrame& compact_frame);
 	virtual ~Ppu();
 
 	void Reset() override;

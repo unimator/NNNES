@@ -10,7 +10,7 @@ Nes::Nes()
 {
 	cpu_ = new Cpu();
 	ram_ = new Ram();
-	ppu_ = new Ppu(&frame_);
+	ppu_ = new Ppu(frame_, compact_frame_);
 	apu_ = new Apu();
 	controllers_ = new Controllers();
 	dma_ = new Dma();
@@ -37,6 +37,9 @@ Nes::~Nes()
 	delete ram_;
 	delete cpu_;
 	delete ppu_;
+	delete controllers_;
+	delete dma_;
+	delete dummy_;
 }
 
 void Nes::Clock()

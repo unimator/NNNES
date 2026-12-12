@@ -1,5 +1,6 @@
 #pragma once
 #include "Device.h"
+#include <cstddef>
 
 class AddressableDevice : public Device
 {
