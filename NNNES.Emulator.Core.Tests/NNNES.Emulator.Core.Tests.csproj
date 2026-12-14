@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.7.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NNNES.Emulator.Core\NNNES.Emulator.Core.vcxproj" />
+    <ProjectReference Include="..\NNNES.Emulator.Proxy\NNNES.Emulator.Proxy.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="app.config" TargetPath="$(AssemblyName).dll.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+<PropertyGroup>
+	<CoreNativePlatform Condition="'$(Platform)' == 'x86'">Win32</CoreNativePlatform>
+	<CoreNativePlatform Condition="'$(Platform)' != 'x86'">x64</CoreNativePlatform>
+	<CoreNativeOutputDir>$(MSBuildThisFileDirectory)..\$(CoreNativePlatform)\$(Configuration)\</CoreNativeOutputDir>
+	<BaseOutputPath>$(SolutionDir)$(Platform)\</BaseOutputPath>
+</PropertyGroup>
+
+<Target Name="CopyEmulatorCoreNativeDll" AfterTargets="Build">
+	<Copy SourceFiles="$(CoreNativeOutputDir)NNNES.Emulator.Core.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+</Target>
+
+</Project>
