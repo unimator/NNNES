@@ -57,6 +57,23 @@ namespace NNNES.Emulator.Forms
             EmulatorForm.Run();
         }
 
+        private void btnAi_Click(object sender, EventArgs e)
+        {
+            EmulatorForm.ToggleAgent();
+        }
+
+        public void SetAgentActive(bool active)
+        {
+            btnAi.Text = active ? "STOP" : "AI";
+            btnAi.BackColor = active ? Color.DarkRed : Color.FromArgb(64, 64, 64);
+            btnRun.Enabled = !active;
+            btnPause.Enabled = !active;
+            btnReset.Enabled = !active;
+            btnSingleStep.Enabled = !active;
+            btnNextFrame.Enabled = !active;
+            btnLoadRom.Enabled = !active;
+        }
+
         private void btnPause_Click(object sender, EventArgs e)
         {
             EmulatorForm.Pause();

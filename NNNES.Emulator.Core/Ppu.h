@@ -86,6 +86,7 @@ private:
 	uint8_t pattern_tables_[2][4096];
 
 	uint8_t bg_next_tile_ = 0, bg_next_tile_attribute_ = 0, bg_next_tile_lsb_ = 0, bg_next_tile_msb_ = 0;
+	uint16_t compact_cell_sprite_ = 0;
 
 	uint16_t bg_shifter_pattern_lo_ = 0x0000,
 		bg_shifter_pattern_hi_ = 0x0000,

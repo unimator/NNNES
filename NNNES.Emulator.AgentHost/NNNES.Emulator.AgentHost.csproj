@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <BaseOutputPath>$(SolutionDir)$(Platform)\</BaseOutputPath>
+    <CoreNativePlatform Condition="'$(Platform)' == 'x86'">Win32</CoreNativePlatform>
+    <CoreNativePlatform Condition="'$(Platform)' != 'x86'">x64</CoreNativePlatform>
+    <CoreNativeOutputDir>$(MSBuildThisFileDirectory)..\$(CoreNativePlatform)\$(Configuration)\</CoreNativeOutputDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NNNES.Emulator.Proxy\NNNES.Emulator.Proxy.csproj" />
+  </ItemGroup>
+
+  <Target Name="CopyEmulatorCoreNativeDll" AfterTargets="Build">
+    <Copy SourceFiles="$(CoreNativeOutputDir)NNNES.Emulator.Core.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

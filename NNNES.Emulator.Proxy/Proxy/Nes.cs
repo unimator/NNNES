@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace NNNES.Emulator.Proxy
 {
-    public class Nes
+    public class Nes : IDisposable
     {
         [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "CreateInstance")]
         private static extern IntPtr CreateInstance();
@@ -63,7 +63,7 @@ namespace NNNES.Emulator.Proxy
         [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "ReadByte")]
         private static extern uint ReadByte(IntPtr nesInstance, uint address);
 
-        private readonly IntPtr _instance;
+        private IntPtr _instance;
 
         private byte[] _chrRom;
 
@@ -74,7 +74,22 @@ namespace NNNES.Emulator.Proxy
 
         ~Nes()
         {
+            Dispose(false);
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        private void Dispose(bool disposing)
+        {
+            if (_instance == IntPtr.Zero)
+                return;
+
             DestroyInstance(_instance);
+            _instance = IntPtr.Zero;
         }
 
         public void SetCartridge(NesCartridge cartridge)
@@ -138,6 +153,27 @@ namespace NNNES.Emulator.Proxy
         public IntPtr GetCompactFramePtr()
         {
             return GetCompactFrameHandle(_instance);
+        }
+
+        public ushort[] CopyCompactFrameCells()
+        {
+            var pointer = GetCompactFrameHandle(_instance);
+            if (pointer == IntPtr.Zero)
+                throw new InvalidOperationException("The emulator returned an empty CompactFrame pointer.");
+
+            const int cellCount = 32 * 30;
+            var cells = new int[cellCount];
+            Marshal.Copy(pointer, cells, 0, cellCount);
+
+            var result = new ushort[cellCount];
+            for (var i = 0; i < cellCount; i++)
+            {
+                if ((uint)cells[i] > 0x13F)
+                    throw new InvalidDataException($"CompactFrame cell {i} contains invalid category {cells[i]}.");
+                result[i] = (ushort)cells[i];
+            }
+
+            return result;
         }
 
         public bool IsFrameReady()

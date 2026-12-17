@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nnes-mario-agent"
+version = "0.1.0"
+description = "EvoTorch agent for the NNNES Super Mario Bros emulator"
+requires-python = ">=3.10"
+dependencies = ["torch", "evotorch"]
+
+[tool.setuptools]
+packages = ["smb_agent"]

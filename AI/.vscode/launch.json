@@ -1,0 +1,25 @@
+{
+  "configurations": [
+    {
+      "name": "Debug play",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "ai_agent.play",
+      "args": [
+        "--checkpoint",
+        "checkpoints/smb1-1.pt"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+        "name": "Debug train",
+        "type": "debugpy",
+        "request": "launch",
+        "module": "ai_agent.train",
+        "args": [
+
+        ],
+        "console":"integratedTerminal"
+    }
+  ]
+}

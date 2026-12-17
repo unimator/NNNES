@@ -38,6 +38,7 @@
             openRomFileDialog = new OpenFileDialog();
             btnZPMemory = new Button();
             btnNextFrame = new Button();
+            btnAi = new Button();
             SuspendLayout();
             // 
             // txtRomTitle
@@ -177,12 +178,25 @@
             btnNextFrame.TextAlign = ContentAlignment.MiddleRight;
             btnNextFrame.UseVisualStyleBackColor = true;
             btnNextFrame.Click += btnNextFrame_Click;
-            // 
+            // btnAi
+            // AI playback button.
+            btnAi.BackColor = Color.FromArgb(64, 64, 64);
+            btnAi.FlatStyle = FlatStyle.Flat;
+            btnAi.Font = new Font("Malgun Gothic", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAi.ForeColor = Color.LawnGreen;
+            btnAi.Location = new Point(244, 3);
+            btnAi.Margin = new Padding(4, 3, 4, 3);
+            btnAi.Name = "btnAi";
+            btnAi.Size = new Size(48, 40);
+            btnAi.TabIndex = 8;
+            btnAi.Text = "AI";
+            btnAi.UseVisualStyleBackColor = false;
+            btnAi.Click += btnAi_Click;
             // ExecutionControl
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             Controls.Add(btnNextFrame);
+            Controls.Add(btnAi);
             Controls.Add(btnZPMemory);
             Controls.Add(txtRomTitle);
             Controls.Add(btnReset);
@@ -209,5 +223,6 @@
         private OpenFileDialog openRomFileDialog;
         private Button btnZPMemory;
         private Button btnNextFrame;
+        private Button btnAi;
     }
 }

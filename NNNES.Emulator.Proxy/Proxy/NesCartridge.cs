@@ -2,7 +2,7 @@
 
 namespace NNNES.Emulator.Proxy
 {
-    public class NesCartridge
+    public class NesCartridge : IDisposable
     {
         [DllImport("NNNES.Emulator.Core.dll", EntryPoint = "LoadINes")]
         private static extern IntPtr LoadINes(byte[] bytes, int length);
@@ -21,7 +21,7 @@ namespace NNNES.Emulator.Proxy
         private static extern uint GetChrRomSize(IntPtr iNesHandle);*/
 
 
-        private readonly IntPtr _iNesHandle;
+        private IntPtr _iNesHandle;
         public IntPtr INesHandle => _iNesHandle;
         
         private byte[] _prgRom;
@@ -33,7 +33,22 @@ namespace NNNES.Emulator.Proxy
 
         ~NesCartridge()
         {
+            Dispose(false);
+        }
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        private void Dispose(bool disposing)
+        {
+            if (_iNesHandle == IntPtr.Zero)
+                return;
+
             DestroyINes(_iNesHandle);
+            _iNesHandle = IntPtr.Zero;
         }
 
         public byte[] GetPrgRom()

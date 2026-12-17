@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "WSL": {
+      "commandName": "WSL2",
+      "distributionName": ""
+    },
+    "Agent": {
+      "commandName": "Project",
+      "commandLineArgs": "\"F:/Projekty/NES/Super Mario Bros. (Japan, USA).nes\""
+    }
+  }
+}

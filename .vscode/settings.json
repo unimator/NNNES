@@ -1,3 +1,5 @@
 {
-    "cmake.sourceDirectory": "/Users/marcingorka/repos/NNNES/Core"
+    "cmake.sourceDirectory": "/Users/marcingorka/repos/NNNES/Core",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

@@ -1,0 +1,15 @@
+{
+  "configurations": [
+    {
+      "name": "Debug SMB play",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "smb_agent.play",
+      "args": [
+        "--checkpoint",
+        "checkpoints/smb1-1.pt"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -2,12 +2,14 @@
 using OpenTK.Graphics.OpenGL;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Net.Sockets;
+using NNNES.Emulator.Proxy.AgentBridge;
 
 namespace NNNES.Emulator.Forms
 {
     public partial class NesEmulator : Form
     {
-        private NesCartridge _nesCartridge;
+        private NesCartridge? _nesCartridge;
 
         private readonly byte[] _controllerState = new byte[2];
 
@@ -15,11 +17,16 @@ namespace NNNES.Emulator.Forms
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public NesCartridge Cartridge
         {
-            get => _nesCartridge;
+            get => _nesCartridge!;
             set
             {
+                var previous = _nesCartridge;
+                if (_agentActive)
+                    StopAgent();
                 _nesCartridge = value;
-                _nes.SetCartridge(_nesCartridge);
+                _nes.SetCartridge(value);
+                if (!ReferenceEquals(previous, _nesCartridge))
+                    previous?.Dispose();
                 chrRomControl.Nes = _nes;
             }
         }
@@ -31,6 +38,9 @@ namespace NNNES.Emulator.Forms
         private int _shaderProgram;
 
         private bool _frameUploaded;
+        private volatile bool _agentActive;
+        private TcpClient? _agentClient;
+        private volatile bool _agentStopRequested;
 
         public NesEmulator()
         {
@@ -43,10 +53,13 @@ namespace NNNES.Emulator.Forms
             executionControl.EmulatorForm = this;
             cpuControl.Enabled = false;
             KeyPreview = true;
+            FormClosing += (_, _) => StopAgent();
         }
 
         public void Run()
         {
+            if (_agentActive)
+                return;
             if (!bwEmulator.IsBusy)
             {
                 bwEmulator.RunWorkerAsync();
@@ -57,6 +70,83 @@ namespace NNNES.Emulator.Forms
         {
             UpdateState();
             bwEmulator.CancelAsync();
+        }
+
+        public void ToggleAgent()
+        {
+            if (_agentActive)
+            {
+                StopAgent();
+                return;
+            }
+
+            var cartridge = _nesCartridge;
+            if (cartridge == null)
+            {
+                MessageBox.Show(this, "Load a ROM before starting AI playback.", "AI playback", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            Pause();
+            _agentActive = true;
+            _agentStopRequested = false;
+            executionControl.SetAgentActive(true);
+            var port = GetAgentPort();
+            var client = new TcpClient();
+            _agentClient = client;
+
+            _ = Task.Run(() =>
+            {
+                using (client)
+                {
+                    client.Connect("127.0.0.1", port);
+                    var session = new AgentSessionRunner(_nes);
+                    session.Run(client);
+                }
+            }).ContinueWith(task =>
+            {
+                _agentActive = false;
+                _agentClient = null;
+                if (IsDisposed || !IsHandleCreated)
+                    return;
+
+                BeginInvoke((Action)(() =>
+                {
+                    executionControl.SetAgentActive(false);
+                    if (task.IsFaulted && !_agentStopRequested)
+                    {
+                        var message = task.Exception?.GetBaseException().Message ?? "The AI session failed.";
+                        MessageBox.Show(this, message, "AI playback", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }));
+            });
+        }
+
+        private void StopAgent()
+        {
+            _agentStopRequested = true;
+            _agentActive = false;
+            _agentClient?.Close();
+            executionControl.SetAgentActive(false);
+        }
+
+        private static int GetAgentPort()
+        {
+            var configuredPort = Environment.GetEnvironmentVariable("NNNES_AGENT_PORT");
+            return int.TryParse(configuredPort, out var port) && port is > 0 and <= 65535
+                ? port
+                : AgentSessionRunner_old.DefaultPort;
+        }
+
+        private void RefreshAgentFrame()
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+            BeginInvoke((Action)(() =>
+            {
+                glNesWindow.Invalidate();
+                compactFrame1.UpdateFrame();
+            }));
         }
 
         public void Reset()
@@ -142,7 +232,7 @@ namespace NNNES.Emulator.Forms
 
             while (true)
             {
-                if (bg.CancellationPending)
+                if (bg.CancellationPending || _agentActive)
                 {
                     e.Cancel = true;
                     return;
@@ -161,7 +251,7 @@ namespace NNNES.Emulator.Forms
                 {
                     lock (_controllerState)
                     {
-                        while (accumulator >= deltaTime)
+                        //while (accumulator >= deltaTime)
                         {
 
                             _nes.SetControllerState(0, _controllerState[0]);
