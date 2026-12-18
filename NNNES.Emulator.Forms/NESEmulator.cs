@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
 using NNNES.Emulator.Proxy.AgentBridge;
+using NNNES.Emulator.Proxy.AgentBridge.Evaluation;
 
 namespace NNNES.Emulator.Forms
 {
@@ -100,7 +101,8 @@ namespace NNNES.Emulator.Forms
                 using (client)
                 {
                     client.Connect("127.0.0.1", port);
-                    var session = new AgentSessionRunner(_nes);
+                    var marioEvaluationRules = new SMBEvaluationRules();
+                    var session = new AgentSessionRunner(_nes, marioEvaluationRules);
                     session.Run(client);
                 }
             }).ContinueWith(task =>

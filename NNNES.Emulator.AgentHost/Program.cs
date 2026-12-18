@@ -1,37 +1,52 @@
 using System.Net.Sockets;
 using NNNES.Emulator.Proxy;
 using NNNES.Emulator.Proxy.AgentBridge;
+using NNNES.Emulator.Proxy.AgentBridge.Evaluation;
 
 if (args.Length == 0 || args.Any(arg => arg is "--help" or "-h"))
 {
-    Console.WriteLine("Usage: NNNES.Emulator.AgentHost <rom.nes> [--port 8765]");
+    Console.WriteLine("Usage: NNNES.Emulator.AgentHost <rom.nes> [--ports 8765 8766 ...]");
     return args.Length == 0 ? 2 : 0;
 }
 
 try
 {
     var romPath = Path.GetFullPath(args[0]);
-    var port = ReadPort(args);
+    var ports = ReadPorts(args);
     var romBytes = File.ReadAllBytes(romPath);
 
     using var cartridge = new NesCartridge(romBytes);
     var nes = new Nes();
     nes.SetCartridge(cartridge);
 
-    Console.WriteLine($"Connecting to Python service at localhost:{port}...");
-    using var client = new TcpClient();
-    client.Connect("127.0.0.1", port);
+    var tcpClients = new List<TcpClient>();
+
+    foreach(var port in ports)
+    {
+        Console.WriteLine($"Connecting to Python service at localhost:{port}...");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var client = new TcpClient();
+        await client.ConnectAsync("127.0.0.1", port, timeout.Token);
+
+        tcpClients.Add(client);
+    }
 
     try
     {
-        var session = new AgentSessionRunner(nes);
-        session.Run(client);
+        var marioEvaluationRules = new SMBEvaluationRules();
+        var session = new AgentSessionRunner(nes, marioEvaluationRules);
+        session.Run(tcpClients.ToArray());
         Console.WriteLine("Python service closed the session.");
         return 0;
     }
     finally
     {
         nes.Dispose();
+
+        foreach(var client in tcpClients)
+        {
+            client.Dispose();
+        }
     }
 }
 catch (Exception exception)
@@ -40,16 +55,27 @@ catch (Exception exception)
     return 1;
 }
 
-static int ReadPort(string[] arguments)
+static int[] ReadPorts(string[] arguments)
 {
-    for (var i = 1; i < arguments.Length; i++)
+    if(arguments.Length < 1 || !arguments.Any(arg => arg.Equals("--ports")))
     {
-        if (arguments[i] == "--port" && i + 1 < arguments.Length && int.TryParse(arguments[i + 1], out var port) && port is > 0 and <= 65535)
-            return port;
+        var configuredPort = Environment.GetEnvironmentVariable("NNNES_AGENT_PORT");
+        var defaultPort = int.TryParse(configuredPort, out var environmentPort) && environmentPort is > 0 and <= 65535
+            ? environmentPort
+            : AgentSessionRunner_old.DefaultPort;
+
+        return [defaultPort];
     }
 
-    var configuredPort = Environment.GetEnvironmentVariable("NNNES_AGENT_PORT");
-    return int.TryParse(configuredPort, out var environmentPort) && environmentPort is > 0 and <= 65535
-        ? environmentPort
-        : AgentSessionRunner_old.DefaultPort;
+    var result = new List<int>();
+
+    var portsArgIndex = arguments.IndexOf("--ports");
+
+    for (var i = portsArgIndex + 1; i < arguments.Length; i++)
+    {
+        if (int.TryParse(arguments[i], out var port) && port is > 0 and <= 65535)
+            result.Add(port);
+    }
+
+    return result.ToArray();
 }

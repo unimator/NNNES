@@ -6,7 +6,7 @@
     },
     "Agent": {
       "commandName": "Project",
-      "commandLineArgs": "\"F:/Projekty/NES/Super Mario Bros. (Japan, USA).nes\""
+      "commandLineArgs": "\"F:/Projekty/NES/Super Mario Bros. (Japan, USA).nes\" --ports 8765"
     }
   }
 }

@@ -39,6 +39,9 @@ class EmulatorConnection:
     def _write_message(self, payload: bytes) -> None:
         self.socket.sendall(struct.pack("<I", len(payload)) + payload)
 
+    def _request(self, command: bytes) -> GameObservation:
+        self._write_message(command)
+
     def handshake(self) -> None:
         payload = self._read_message()
         if len(payload) != 2 or payload[0] != messages.HELLO:
@@ -46,9 +49,12 @@ class EmulatorConnection:
         if payload[1] != messages.PROTOCOL_VERSION:
                 raise ProtocolError(f"Unsupported protocol version {payload[1]}.")
 
+    def reset(self) -> GameObservation:
+        return self._request(messages.RESET_COMMAND)
+        
     def shutdown_host(self) -> None:
         try:
-            self._write_message(self.socket, messages.SHUTDOWN_COMMAND)
+            self._write_message(messages.SHUTDOWN_COMMAND)
         except OSError:
             pass
 

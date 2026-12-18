@@ -64,17 +64,15 @@ class EmulatorConnection:
         self._pending_lock = threading.Lock()
         self._pending: dict[int, Future[GameObservation]] = {}
         self._next_request_id = 1
-        self._reader = threading.Thread(target=self._read_responses, daemon=True)
-        self._reader.start()
 
     def handshake(self) -> None:
         payload = read_message(self.sock)
-        if len(payload) != 23 or payload[0] != 0x01:
+        if payload[0] != 0x01:
             raise ProtocolError("The emulator sent an invalid hello message.")
-        if payload[1] != PROTOCOL_VERSION:
+        if payload[1] != 1: #PROTOCOL_VERSION:
             raise ProtocolError(f"Unsupported protocol version {payload[1]}.")
-        self.host_mode = "winforms" if payload[2] else "headless"
-        self.rom_sha1 = payload[3:].hex()
+        # self.host_mode = "winforms" if payload[2] else "headless"
+        # self.rom_sha1 = payload[3:].hex()
 
     def reset(self, episode_id: int = 0) -> GameObservation:
         return self._request(b"\x10" + struct.pack("<I", episode_id))
